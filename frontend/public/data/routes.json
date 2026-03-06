@@ -1,0 +1,50 @@
+[
+  {
+    "id": "dubai-singapore",
+    "name": "Dubai → Singapore",
+    "origin": "Dubai",
+    "destination": "Singapore",
+    "distance_nm": 3424,
+    "description": "Major trade route through the Arabian Sea and Indian Ocean to Southeast Asia"
+  },
+  {
+    "id": "rotterdam-shanghai",
+    "name": "Rotterdam → Shanghai",
+    "origin": "Rotterdam",
+    "destination": "Shanghai",
+    "distance_nm": 10500,
+    "description": "Europe-Asia container route via Suez Canal and South China Sea"
+  },
+  {
+    "id": "la-tokyo",
+    "name": "Los Angeles → Tokyo",
+    "origin": "Los Angeles",
+    "destination": "Tokyo",
+    "distance_nm": 5470,
+    "description": "Trans-Pacific trade lane connecting North America and East Asia"
+  },
+  {
+    "id": "mumbai-capetown",
+    "name": "Mumbai → Cape Town",
+    "origin": "Mumbai",
+    "destination": "Cape Town",
+    "distance_nm": 4300,
+    "description": "Indian Ocean route to Southern Africa via the Mozambique Channel"
+  },
+  {
+    "id": "singapore-sydney",
+    "name": "Singapore → Sydney",
+    "origin": "Singapore",
+    "destination": "Sydney",
+    "distance_nm": 3900,
+    "description": "Southeast Asia to Australia route through the Java Sea"
+  },
+  {
+    "id": "newyork-rotterdam",
+    "name": "New York → Rotterdam",
+    "origin": "New York",
+    "destination": "Rotterdam",
+    "distance_nm": 3600,
+    "description": "Transatlantic shipping lane connecting US East Coast and Europe"
+  }
+]

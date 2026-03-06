@@ -1,0 +1,95 @@
+.map-wrapper {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border-accent);
+  box-shadow: var(--shadow), 0 0 40px rgba(0, 194, 255, 0.08);
+  position: relative;
+}
+
+/* Scan line effect */
+.map-scan-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(0, 194, 255, 0.4), transparent);
+  z-index: 999;
+  pointer-events: none;
+  animation: scanLine 6s ease-in-out infinite;
+  opacity: 0.5;
+}
+@keyframes scanLine {
+  0%, 100% { top: 0; opacity: 0; }
+  10% { opacity: 0.5; }
+  90% { opacity: 0.5; }
+  100% { top: 100%; opacity: 0; }
+}
+
+/* Popup dark theme */
+.map-popup {
+  font-family: var(--font-primary);
+  font-size: 13px;
+  color: var(--text-primary);
+}
+.map-popup strong {
+  font-size: 14px;
+  display: block;
+  margin-bottom: 4px;
+  color: var(--accent);
+}
+.map-popup p {
+  margin: 2px 0;
+  color: var(--text-secondary);
+}
+
+/* Vessel marker styles */
+.vessel-marker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.vessel-glow {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0, 194, 255, 0.5) 0%, transparent 70%);
+  animation: vesselPulse 1.5s ease-in-out infinite;
+}
+@keyframes vesselPulse {
+  0%, 100% { transform: scale(1); opacity: 0.6; }
+  50% { transform: scale(1.8); opacity: 0.2; }
+}
+.vessel-icon {
+  background: transparent !important;
+  border: none !important;
+}
+
+/* Zone circle glow effects */
+.storm-zone-circle {
+  filter: drop-shadow(0 0 6px rgba(249, 115, 22, 0.4));
+}
+.piracy-zone-circle {
+  filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.5));
+}
+.piracy-zone-pulse {
+  animation: piracyPulse 2.5s ease-in-out infinite;
+}
+@keyframes piracyPulse {
+  0%, 100% { opacity: 0.08; }
+  50% { opacity: 0.25; }
+}
+.congestion-zone-circle {
+  filter: drop-shadow(0 0 6px rgba(168, 85, 247, 0.4));
+}
+
+/* Risk marker glow */
+.risk-marker-high {
+  filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.6));
+}
+.risk-marker-med {
+  filter: drop-shadow(0 0 6px rgba(234, 179, 8, 0.5));
+}
+

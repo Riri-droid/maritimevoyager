@@ -1,0 +1,16 @@
+incident_id,date,lat,lon,type,severity,region,description
+P001,2024-01-10,12.5,47.0,armed_robbery,high,Gulf of Aden,Armed men boarded vessel at anchor
+P002,2024-01-12,2.3,101.8,robbery,medium,Strait of Malacca,Theft of ship stores during transit
+P003,2024-01-14,4.2,2.8,kidnapping,critical,Gulf of Guinea,Crew members kidnapped from tanker
+P004,2024-01-15,6.5,122.3,armed_robbery,high,Sulu Sea,Armed assailants boarded container ship
+P005,2024-01-16,13.2,42.8,missile_attack,critical,Red Sea,Anti-ship missile fired at bulk carrier
+P006,2024-01-18,11.8,48.5,hijacking,critical,Somali Basin,Vessel hijacked in international waters
+P007,2024-01-20,3.0,102.0,theft,low,Strait of Malacca,Petty theft at anchorage
+P008,2024-01-22,5.0,3.5,armed_robbery,high,Gulf of Guinea,Armed robbery on vessel at berth
+P009,2024-01-25,21.0,90.5,robbery,medium,Bangladesh,Cargo theft at Chittagong anchorage
+P010,2024-01-28,13.8,43.0,drone_attack,critical,Red Sea,Drone struck commercial vessel
+P011,2024-02-01,12.0,46.0,armed_robbery,high,Gulf of Aden,Suspicious approach and boarding attempt
+P012,2024-02-05,7.0,55.0,piracy,high,Somali Basin,Pirates attempted to board cargo ship
+P013,2024-02-08,4.5,2.5,kidnapping,critical,Gulf of Guinea,Multiple crew abducted from vessel
+P014,2024-02-12,2.8,101.2,theft,low,Strait of Malacca,Engine spare parts stolen at anchorage
+P015,2024-02-15,14.0,43.5,missile_attack,critical,Red Sea,Anti-ship ballistic missile near vessel

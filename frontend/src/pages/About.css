@@ -1,0 +1,252 @@
+/* ═══════════  About Page  ═══════════ */
+.about-page {
+  padding: 48px 0 80px;
+}
+
+.about-section {
+  margin-bottom: 64px;
+}
+.about-section h2 {
+  font-size: clamp(24px, 3vw, 34px);
+  margin-bottom: 28px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Overview */
+.overview-content p {
+  font-size: 16px;
+  color: var(--text-secondary);
+  line-height: 1.8;
+  margin-bottom: 16px;
+  max-width: 800px;
+}
+.overview-content strong {
+  color: var(--accent);
+}
+
+/* Tech Grid */
+.tech-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+}
+.tech-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  transition: all 0.3s;
+}
+.tech-card:hover {
+  border-color: var(--border-accent);
+  transform: translateY(-2px);
+}
+.tech-icon {
+  font-size: 28px;
+  display: block;
+  margin-bottom: 12px;
+}
+.tech-card h3 {
+  font-size: 16px;
+  margin-bottom: 12px;
+  color: var(--accent);
+}
+.tech-card ul {
+  list-style: none;
+  padding: 0;
+}
+.tech-card li {
+  font-size: 13px;
+  color: var(--text-secondary);
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+}
+.tech-card li:last-child { border: none; }
+
+/* Models Grid */
+.models-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+}
+.model-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  transition: all 0.3s;
+}
+.model-card:hover {
+  border-color: var(--border-accent);
+  box-shadow: var(--shadow-glow);
+}
+.model-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.model-icon {
+  font-size: 28px;
+}
+.model-header h3 {
+  font-size: 18px;
+}
+.model-badge {
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 4px;
+  background: rgba(0, 194, 255, 0.12);
+  color: var(--accent);
+  font-weight: 600;
+}
+.model-card p {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+/* Formula */
+.formula-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+}
+.formula-display {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.formula-label {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.formula-terms {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-left: 20px;
+}
+.term {
+  font-size: 15px;
+  color: var(--text-primary);
+  padding: 6px 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 6px;
+}
+.weight {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--accent);
+}
+.operator {
+  font-size: 18px;
+  color: var(--text-muted);
+}
+.formula-note {
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.6;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+
+/* Datasets */
+.datasets-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.dataset-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  gap: 24px;
+  transition: border-color 0.2s;
+}
+.dataset-item:hover {
+  border-color: var(--border-accent);
+}
+.ds-info h4 {
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+.ds-info p {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.ds-source {
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 16px;
+  background: rgba(0, 194, 255, 0.08);
+  border: 1px solid rgba(0, 194, 255, 0.2);
+  border-radius: 6px;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.ds-source:hover {
+  background: rgba(0, 194, 255, 0.15);
+}
+
+/* Team */
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 24px;
+}
+.team-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  text-align: center;
+  transition: all 0.3s;
+}
+.team-card:hover {
+  border-color: var(--border-accent);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-glow);
+}
+.team-avatar {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+.team-card h3 {
+  font-size: 17px;
+  margin-bottom: 4px;
+}
+.team-role {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  background: rgba(0, 194, 255, 0.1);
+  padding: 3px 12px;
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+.team-card p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+@media (max-width: 640px) {
+  .dataset-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

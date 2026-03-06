@@ -1,0 +1,104 @@
+/* ═══════════  Create Route - Maritime Intelligence  ═══════════ */
+.create-route-page {
+  padding: 48px 0 80px;
+}
+
+.error-banner {
+  margin-top: 16px;
+  padding: 14px 20px;
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  border-radius: var(--radius-sm);
+  color: #ef4444;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.error-icon {
+  font-size: 18px;
+}
+
+.result-section {
+  margin-top: 24px;
+}
+
+/* AI Prediction Card */
+.ai-prediction-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  margin-top: 16px;
+  box-shadow: 0 0 20px rgba(0, 194, 255, 0.04);
+}
+.ai-prediction-card h4 {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.pred-icon {
+  font-size: 16px;
+}
+
+.prediction-score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+  background: rgba(0, 194, 255, 0.04);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin-bottom: 16px;
+}
+.pred-value {
+  font-family: var(--font-display);
+  font-size: 48px;
+  font-weight: 800;
+  color: var(--accent);
+  text-shadow: 0 0 20px rgba(0, 194, 255, 0.3);
+}
+.pred-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.pred-confidence {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.prediction-features {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pred-feature {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 6px;
+  transition: background 0.2s;
+}
+.pred-feature:hover {
+  background: rgba(0, 194, 255, 0.04);
+}
+.pf-name {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.pf-contribution {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--orange);
+}
