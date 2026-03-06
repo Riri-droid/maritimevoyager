@@ -1,6 +1,5 @@
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, Navigate } from 'react-router-dom'
 import Navbar from './components/Navbar'
-import Home from './pages/Home'
 import ExistingRoutes from './pages/ExistingRoutes'
 import CreateRoute from './pages/CreateRoute'
 import About from './pages/About'
@@ -12,7 +11,7 @@ function App() {
       <Navbar />
       <main className="main-content">
         <Routes>
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={<Navigate to="/existing-routes" replace />} />
           <Route path="/existing-routes" element={<ExistingRoutes />} />
           <Route path="/create-route" element={<CreateRoute />} />
           <Route path="/about" element={<About />} />

@@ -76,46 +76,49 @@ function AnimatedBar({ value, color, delay = 0 }) {
   )
 }
 
-export default function RiskPanel({ riskData, explanation, anomalies, className = '' }) {
+export default function RiskPanel({ riskData, explanation, anomalies, routeRisk, className = '' }) {
   const [aiExpanded, setAiExpanded] = useState(false)
 
-  if (!riskData) return null
+  if (!riskData && !routeRisk) return null
 
-  const {
-    voyage_risk_score,
-    risk_category,
-    risk_color,
-    average_risk,
-    max_risk,
-    high_risk_segments,
-    total_segments,
-    risk_drivers,
-    explanations,
-  } = riskData
+  /* Unified risk values — routeRisk (from globe) takes priority */
+  const score = routeRisk?.totalRisk ?? riskData?.voyage_risk_score ?? 0
+  const avgRisk = routeRisk?.avgRisk ?? riskData?.average_risk ?? 0
+  const peakRisk = routeRisk?.peakRisk ?? riskData?.max_risk ?? 0
+  const highRiskPts = routeRisk?.highRiskPoints ?? riskData?.high_risk_segments ?? 0
+  const totalPts = routeRisk?.totalPoints ?? riskData?.total_segments ?? 0
+  const category = routeRisk
+    ? (score > 60 ? 'Critical' : score > 40 ? 'High' : score > 20 ? 'Moderate' : 'Low')
+    : (riskData?.risk_category ?? 'Low')
+  const color = routeRisk
+    ? (score > 60 ? '#ef4444' : score > 40 ? '#f97316' : score > 20 ? '#eab308' : '#22c55e')
+    : (riskData?.risk_color ?? '#22c55e')
+
+  const risk_drivers = riskData?.risk_drivers
 
   return (
     <div className={`risk-panel ${className}`}>
       {/* SVG Gauge */}
       <div className="risk-score-card">
-        <RiskGauge score={voyage_risk_score} color={risk_color} category={risk_category} />
+        <RiskGauge score={score} color={color} category={category} />
         <div className="risk-score-meta">
-          <h3 className="risk-category-label" style={{ color: risk_color }}>
-            {risk_category} Risk
+          <h3 className="risk-category-label" style={{ color }}>
+            {category} Risk
           </h3>
           <div className="risk-stats-row">
             <div className="stat-chip">
               <span className="stat-label">AVG</span>
-              <span className="stat-value">{average_risk}%</span>
+              <span className="stat-value">{avgRisk}%</span>
             </div>
             <div className="stat-chip">
               <span className="stat-label">PEAK</span>
-              <span className="stat-value" style={{ color: max_risk > 60 ? '#ef4444' : 'inherit' }}>
-                {max_risk}%
+              <span className="stat-value" style={{ color: peakRisk > 60 ? '#ef4444' : 'inherit' }}>
+                {peakRisk}%
               </span>
             </div>
             <div className="stat-chip">
               <span className="stat-label">HIGH-RISK</span>
-              <span className="stat-value">{high_risk_segments}/{total_segments}</span>
+              <span className="stat-value">{highRiskPts}/{totalPts}</span>
             </div>
           </div>
         </div>

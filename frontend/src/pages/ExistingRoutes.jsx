@@ -7,30 +7,33 @@ import './ExistingRoutes.css'
 const API = import.meta.env.VITE_API_URL || 'http://localhost:8000'
 
 const ROUTE_LIST = [
-  { origin: 'Dubai', destination: 'Singapore', label: 'Dubai → Singapore' },
-  { origin: 'Rotterdam', destination: 'Shanghai', label: 'Rotterdam → Shanghai' },
-  { origin: 'Los Angeles', destination: 'Tokyo', label: 'Los Angeles → Tokyo' },
-  { origin: 'Mumbai', destination: 'Cape Town', label: 'Mumbai → Cape Town' },
-  { origin: 'New York', destination: 'Rotterdam', label: 'New York → Rotterdam' },
-  { origin: 'Dubai', destination: 'Jeddah', label: 'Dubai → Jeddah' },
+  { id: 'dubai-singapore',      origin: 'Dubai',     destination: 'Singapore',   label: 'Dubai → Singapore' },
+  { id: 'rotterdam-singapore',  origin: 'Rotterdam', destination: 'Singapore',   label: 'Rotterdam → Singapore' },
+  { id: 'shanghai-losangeles',  origin: 'Shanghai',  destination: 'Los Angeles', label: 'Shanghai → Los Angeles' },
+  { id: 'tokyo-dubai',          origin: 'Tokyo',     destination: 'Dubai',       label: 'Tokyo → Dubai' },
+  { id: 'mumbai-singapore',     origin: 'Mumbai',    destination: 'Singapore',   label: 'Mumbai → Singapore' },
 ]
 
 export default function ExistingRoutes() {
-  const [selectedIdx, setSelectedIdx] = useState(0)
+  const [selectedId, setSelectedId] = useState(null)
   const [routeData, setRouteData] = useState(null)
   const [riskZones, setRiskZones] = useState(null)
   const [loading, setLoading] = useState(true)
   const [transitioning, setTransitioning] = useState(false)
   const [showZones, setShowZones] = useState({ storms: true, piracy: true, congestion: true })
+  const [mapMode, setMapMode] = useState('3D')
+  const [globeRouteRisk, setGlobeRouteRisk] = useState(null)
 
-  const loadRoute = useCallback(async (idx) => {
+  const loadRoute = useCallback(async (routeId) => {
+    const route = ROUTE_LIST.find(r => r.id === routeId)
+    if (!route) return
     setTransitioning(true)
+    setSelectedId(routeId)
     try {
-      const r = ROUTE_LIST[idx]
       const [riskRes, zonesRes] = await Promise.all([
         axios.post(`${API}/calculate-risk`, {
-          origin_port: r.origin,
-          destination_port: r.destination,
+          origin_port: route.origin,
+          destination_port: route.destination,
         }),
         riskZones ? Promise.resolve({ data: riskZones }) : axios.get(`${API}/risk-zones`),
       ])
@@ -45,16 +48,41 @@ export default function ExistingRoutes() {
   }, [riskZones])
 
   useEffect(() => {
-    loadRoute(0)
+    loadRoute(ROUTE_LIST[0].id)
   }, [])
 
-  const handleRouteChange = (idx) => {
-    if (idx === selectedIdx) return
-    setSelectedIdx(idx)
-    loadRoute(idx)
+  const handleRouteChange = (routeId) => {
+    if (routeId === selectedId) return
+    loadRoute(routeId)
   }
 
-  const selected = ROUTE_LIST[selectedIdx]
+  const handleLocationClick = useCallback(() => {
+    setSelectedId(null)
+    setRouteData(null)
+    setGlobeRouteRisk(null)
+  }, [])
+
+  const handleRouteSelect = useCallback((routeRisk) => {
+    if (!routeRisk) {
+      setSelectedId(null)
+      setRouteData(null)
+      setGlobeRouteRisk(null)
+      return
+    }
+    setGlobeRouteRisk(routeRisk)
+    if (ROUTE_LIST.some(r => r.id === routeRisk.routeId)) {
+      loadRoute(routeRisk.routeId)
+    }
+  }, [loadRoute])
+
+  const handleModeChange = useCallback((mode) => {
+    setMapMode(mode)
+    if (mode === '2D' && !routeData) {
+      loadRoute(ROUTE_LIST[0].id)
+    }
+  }, [loadRoute, routeData])
+
+  const selected = ROUTE_LIST.find(r => r.id === selectedId)
 
   if (loading) {
     return (
@@ -78,42 +106,25 @@ export default function ExistingRoutes() {
           <p>Select a route to visualize AI-analyzed risk assessments across major shipping lanes.</p>
         </div>
 
-        {/* Route Selector Dropdown */}
-        <div className="route-selector-bar">
-          <div className="selector-label">
-            <span className="selector-icon">🌐</span>
-            <span>Select Route</span>
+        {/* Route tabs — only in 2D mode */}
+        {mapMode === '2D' && (
+          <div className="route-tabs">
+            {ROUTE_LIST.map((route) => (
+              <button
+                key={route.id}
+                className={`route-tab ${route.id === selectedId ? 'active' : ''}`}
+                onClick={() => handleRouteChange(route.id)}
+              >
+                <span className="tab-name">{route.label}</span>
+                {route.id === selectedId && routeData?.risk && (
+                  <span className="tab-score" style={{ color: routeData.risk.risk_color }}>
+                    {routeData.risk.voyage_risk_score}
+                  </span>
+                )}
+              </button>
+            ))}
           </div>
-          <div className="route-dropdown-wrapper">
-            <select
-              className="route-dropdown"
-              value={selectedIdx}
-              onChange={(e) => handleRouteChange(Number(e.target.value))}
-            >
-              {ROUTE_LIST.map((r, i) => (
-                <option key={i} value={i}>{r.label}</option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        {/* Quick route tabs */}
-        <div className="route-tabs">
-          {ROUTE_LIST.map((route, i) => (
-            <button
-              key={i}
-              className={`route-tab ${i === selectedIdx ? 'active' : ''}`}
-              onClick={() => handleRouteChange(i)}
-            >
-              <span className="tab-name">{route.label}</span>
-              {i === selectedIdx && routeData?.risk && (
-                <span className="tab-score" style={{ color: routeData.risk.risk_color }}>
-                  {routeData.risk.voyage_risk_score}
-                </span>
-              )}
-            </button>
-          ))}
-        </div>
+        )}
 
         {routeData && (
           <div className={`route-detail ${transitioning ? 'transitioning' : 'visible'}`}>
@@ -194,45 +205,52 @@ export default function ExistingRoutes() {
                 Congestion Zones
               </label>
             </div>
+          </div>
+        )}
 
-            {/* Map & Risk Panel */}
-            <div className="route-content-grid">
-              <div className="map-column">
-                <MapView
-                  height="600px"
-                  riskSegments={routeData.risk?.risk_segments || []}
-                  stormZones={showZones.storms && riskZones ? riskZones.storm_zones : []}
-                  piracyZones={showZones.piracy && riskZones ? riskZones.piracy_zones : []}
-                  congestionZones={showZones.congestion && riskZones ? riskZones.congestion_zones : []}
-                  riskMarkers={routeData.risk?.point_risks || []}
-                  routeCoordinates={routeData.route?.coordinates || []}
-                  fitBounds={[routeData.route.origin_coords, routeData.route.destination_coords]}
-                  showHeatmap={true}
-                  showVessel={true}
-                />
-                {/* Map Legend */}
-                <div className="map-legend">
-                  <div className="legend-title">Risk Level</div>
-                  <div className="legend-items">
-                    <span className="legend-item"><span className="dot" style={{ background: '#22c55e', boxShadow: '0 0 6px #22c55e' }} /> Low</span>
-                    <span className="legend-item"><span className="dot" style={{ background: '#84cc16', boxShadow: '0 0 6px #84cc16' }} /> Low-Med</span>
-                    <span className="legend-item"><span className="dot" style={{ background: '#eab308', boxShadow: '0 0 6px #eab308' }} /> Medium</span>
-                    <span className="legend-item"><span className="dot" style={{ background: '#f97316', boxShadow: '0 0 6px #f97316' }} /> High</span>
-                    <span className="legend-item"><span className="dot" style={{ background: '#ef4444', boxShadow: '0 0 6px #ef4444' }} /> Critical</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="risk-column">
-                <RiskPanel
-                  riskData={routeData.risk}
-                  explanation={routeData.explanation}
-                  anomalies={routeData.anomalies}
-                />
+        {/* Map — always rendered so 3D globe stays mounted even when no route is selected */}
+        <div className="route-content-grid">
+          <div className="map-column">
+            <MapView
+              height="600px"
+              riskSegments={routeData?.risk?.risk_segments || []}
+              stormZones={showZones.storms && riskZones ? riskZones.storm_zones : []}
+              piracyZones={showZones.piracy && riskZones ? riskZones.piracy_zones : []}
+              congestionZones={showZones.congestion && riskZones ? riskZones.congestion_zones : []}
+              riskMarkers={routeData?.risk?.point_risks || []}
+              routeCoordinates={routeData?.route?.coordinates || []}
+              fitBounds={routeData ? [routeData.route.origin_coords, routeData.route.destination_coords] : null}
+              showHeatmap={true}
+              showVessel={!!routeData}
+              onModeChange={handleModeChange}
+              onLocationClick={handleLocationClick}
+              onRouteSelect={handleRouteSelect}
+            />
+            {/* Map Legend */}
+            <div className="map-legend">
+              <div className="legend-title">Risk Level</div>
+              <div className="legend-items">
+                <span className="legend-item"><span className="dot" style={{ background: '#22c55e', boxShadow: '0 0 6px #22c55e' }} /> Low</span>
+                <span className="legend-item"><span className="dot" style={{ background: '#84cc16', boxShadow: '0 0 6px #84cc16' }} /> Low-Med</span>
+                <span className="legend-item"><span className="dot" style={{ background: '#eab308', boxShadow: '0 0 6px #eab308' }} /> Medium</span>
+                <span className="legend-item"><span className="dot" style={{ background: '#f97316', boxShadow: '0 0 6px #f97316' }} /> High</span>
+                <span className="legend-item"><span className="dot" style={{ background: '#ef4444', boxShadow: '0 0 6px #ef4444' }} /> Critical</span>
               </div>
             </div>
           </div>
-        )}
+
+          {/* Risk panel — show when route data or globe route risk is available */}
+          {(routeData || globeRouteRisk) && (
+            <div className="risk-column">
+              <RiskPanel
+                riskData={routeData?.risk}
+                explanation={routeData?.explanation}
+                anomalies={routeData?.anomalies}
+                routeRisk={mapMode === '3D' ? globeRouteRisk : null}
+              />
+            </div>
+          )}
+        </div>
       </div>
     </div>
   )

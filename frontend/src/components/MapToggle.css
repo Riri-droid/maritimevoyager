@@ -1,0 +1,32 @@
+.map-toggle-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  background: rgba(11, 18, 32, 0.92);
+  border: 1.5px solid rgba(0, 194, 255, 0.3);
+  border-radius: 50%;
+  color: #c5d0de;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+}
+.map-toggle-btn:hover {
+  border-color: rgba(0, 194, 255, 0.6);
+  color: #00C2FF;
+  box-shadow: 0 0 18px rgba(0, 194, 255, 0.2);
+  transform: scale(1.1);
+}
+.map-toggle-btn.active-3d {
+  background: rgba(0, 194, 255, 0.14);
+  border-color: rgba(0, 194, 255, 0.55);
+  color: #00C2FF;
+  box-shadow: 0 0 20px rgba(0, 194, 255, 0.25);
+}
