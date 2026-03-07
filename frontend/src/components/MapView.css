@@ -6,6 +6,12 @@
   position: relative;
 }
 
+.map-wrapper .leaflet-container {
+  height: 100% !important;
+  width: 100% !important;
+  background: #0B1220;
+}
+
 /* Scan line effect */
 .map-scan-line {
   position: absolute;
@@ -92,4 +98,24 @@
 .risk-marker-med {
   filter: drop-shadow(0 0 6px rgba(234, 179, 8, 0.5));
 }
+
+/* Globe 3D loading fallback */
+.globe-loading {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0B1220;
+  color: #5a6f8e;
+  font-size: 15px;
+  font-family: var(--font-primary, sans-serif);
+}
+
+/* Three.js Globe container */
+.globe-container canvas {
+  border-radius: var(--radius-lg, 12px);
+  outline: none;
+}
+
 

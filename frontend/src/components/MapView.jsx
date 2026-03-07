@@ -1,7 +1,11 @@
-import { useEffect, useRef, useState, useMemo } from 'react'
+import { useEffect, useRef, useState, useMemo, useCallback, lazy, Suspense } from 'react'
 import { MapContainer, TileLayer, Polyline, Circle, Popup, Marker, useMap } from 'react-leaflet'
 import L from 'leaflet'
+import MapToggle from './MapToggle'
+import GlobeLoader from './GlobeLoader'
 import './MapView.css'
+
+const EarthGlobe = lazy(() => import('./EarthGlobe'))
 
 /* ── Heatmap Layer Component ── */
 function HeatmapLayer({ points, options = {} }) {
@@ -126,7 +130,31 @@ export default function MapView({
   showHeatmap = true,
   showVessel = true,
   routeCoordinates = [],
+  onModeChange = null,
+  onLocationClick = null,
+  onRouteSelect = null,
 }) {
+  const [is3D, setIs3D] = useState(true)
+  const [loading3D, setLoading3D] = useState(true)
+  const mountedRef = useRef(false)
+
+  const handleToggle3D = useCallback(() => {
+    setIs3D(prev => {
+      const next = !prev
+      if (next) setLoading3D(true)
+      return next
+    })
+  }, [])
+
+  /* Notify parent of mode changes after state has settled (skip initial mount) */
+  useEffect(() => {
+    if (!mountedRef.current) {
+      mountedRef.current = true
+      return
+    }
+    if (onModeChange) onModeChange(is3D ? '3D' : '2D')
+  }, [is3D]) // eslint-disable-line react-hooks/exhaustive-deps
+
   /* Build heatmap data from risk markers */
   const heatPoints = useMemo(() => {
     if (!riskMarkers || riskMarkers.length === 0) return []
@@ -146,17 +174,45 @@ export default function MapView({
 
   return (
     <div className={`map-wrapper ${className}`} style={{ height }}>
+      <MapToggle is3D={is3D} onToggle={handleToggle3D} />
       <div className="map-scan-line" />
+
+      {is3D ? (
+        <>
+          {loading3D && <GlobeLoader />}
+          <Suspense fallback={<GlobeLoader />}>
+            <EarthGlobe
+              riskSegments={riskSegments}
+              stormZones={stormZones}
+              piracyZones={piracyZones}
+              congestionZones={congestionZones}
+              riskMarkers={riskMarkers}
+              routeCoordinates={routeCoordinates}
+              fitBounds={fitBounds}
+              showVessel={showVessel}
+              onReady={() => setLoading3D(false)}
+              onLocationClick={onLocationClick}
+              onRouteSelect={onRouteSelect}
+            />
+          </Suspense>
+        </>
+      ) : (
       <MapContainer
         center={center}
         zoom={zoom}
         style={{ height: '100%', width: '100%' }}
         zoomControl={true}
         scrollWheelZoom={true}
+        minZoom={2}
+        maxZoom={8}
+        maxBounds={[[-85, -180], [85, 180]]}
+        maxBoundsViscosity={1.0}
       >
         <TileLayer
           attribution='&copy; <a href="https://carto.com">CARTO</a>'
           url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+          noWrap={true}
+          bounds={[[-85, -180], [85, 180]]}
         />
 
         {fitBounds && <FitBounds bounds={fitBounds} />}
@@ -343,6 +399,7 @@ export default function MapView({
           <VesselMarker coordinates={vesselPath} speed={100} />
         )}
       </MapContainer>
+      )}
     </div>
   )
 }
