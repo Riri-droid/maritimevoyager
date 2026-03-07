@@ -6,6 +6,11 @@
   position: relative;
 }
 
+/* Dim satellite imagery to match dark UI theme */
+.satellite-map .leaflet-tile-pane {
+  filter: brightness(0.75) contrast(1.1) saturate(0.85);
+}
+
 .map-wrapper .leaflet-container {
   height: 100% !important;
   width: 100% !important;

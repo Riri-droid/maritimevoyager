@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useMemo, useCallback, lazy, Suspense } from 'react'
 import { MapContainer, TileLayer, Polyline, Circle, Popup, Marker, useMap } from 'react-leaflet'
 import L from 'leaflet'
+import RiskHeatmapLayer from './RiskHeatmapLayer'
 import MapToggle from './MapToggle'
 import GlobeLoader from './GlobeLoader'
 import './MapView.css'
@@ -128,8 +129,10 @@ export default function MapView({
   height = '500px',
   className = '',
   showHeatmap = true,
+  heatmapPoints = [],
   showVessel = true,
   routeCoordinates = [],
+  highlightedRoute = null,
   onModeChange = null,
   onLocationClick = null,
   onRouteSelect = null,
@@ -204,13 +207,14 @@ export default function MapView({
         zoomControl={true}
         scrollWheelZoom={true}
         minZoom={2}
-        maxZoom={8}
+        maxZoom={10}
         maxBounds={[[-85, -180], [85, 180]]}
         maxBoundsViscosity={1.0}
+        className="satellite-map"
       >
         <TileLayer
-          attribution='&copy; <a href="https://carto.com">CARTO</a>'
-          url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+          attribution='Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'
+          url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
           noWrap={true}
           bounds={[[-85, -180], [85, 180]]}
         />
@@ -253,28 +257,48 @@ export default function MapView({
           </Polyline>
         ))}
 
-        {/* Simple route lines (when no risk segments) */}
-        {routes.map((route, i) => (
-          <Polyline
-            key={`route-${i}`}
-            positions={route.coordinates.map(c => [c[0], c[1]])}
-            pathOptions={{
-              color: route.color || '#00C2FF',
-              weight: 4,
-              opacity: 0.8,
-              dashArray: route.dashed ? '8 8' : null,
-            }}
-          >
-            {route.name && (
-              <Popup>
-                <div className="map-popup">
-                  <strong>{route.name}</strong>
-                  {route.distance && <p>{route.distance} NM</p>}
-                </div>
-              </Popup>
-            )}
-          </Polyline>
-        ))}
+        {/* Simple route lines (when no risk segments) — glow layer first, main line on top */}
+        {routes.map((route, i) => {
+          const isHighlighted = !highlightedRoute || route.highlighted
+          const baseColor = route.color || '#00C2FF'
+          const positions = route.coordinates.map(c => [c[0], c[1]])
+          return [
+            /* Glow layer */
+            <Polyline
+              key={`route-glow-${i}`}
+              positions={positions}
+              pathOptions={{
+                color: baseColor,
+                weight: isHighlighted ? 10 : 6,
+                opacity: isHighlighted ? 0.25 : 0.1,
+                lineCap: 'round',
+                lineJoin: 'round',
+              }}
+            />,
+            /* Main route line */
+            <Polyline
+              key={`route-${i}`}
+              positions={positions}
+              pathOptions={{
+                color: baseColor,
+                weight: isHighlighted ? 5 : 2,
+                opacity: isHighlighted ? 0.95 : 0.35,
+                lineCap: 'round',
+                lineJoin: 'round',
+                dashArray: route.dashed ? '8 8' : (!highlightedRoute || isHighlighted) ? null : '6 4',
+              }}
+            >
+              {route.name && (
+                <Popup>
+                  <div className="map-popup">
+                    <strong>{route.name}</strong>
+                    {route.distance && <p>{route.distance}</p>}
+                  </div>
+                </Popup>
+              )}
+            </Polyline>,
+          ]
+        })}
 
         {/* Storm Zones - orange, dashed, semi-transparent glow */}
         {stormZones.map((zone, i) => (
@@ -389,8 +413,11 @@ export default function MapView({
             </Circle>
           ))}
 
-        {/* Heatmap overlay */}
-        {showHeatmap && heatPoints.length > 0 && (
+        {/* Heatmap overlay — external points or risk-marker derived */}
+        {showHeatmap && heatmapPoints.length > 0 && (
+          <RiskHeatmapLayer data={heatmapPoints} />
+        )}
+        {showHeatmap && heatmapPoints.length === 0 && heatPoints.length > 0 && (
           <HeatmapLayer points={heatPoints} />
         )}
 

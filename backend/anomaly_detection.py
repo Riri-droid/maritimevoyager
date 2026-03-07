@@ -176,13 +176,44 @@ class ExplainableAI:
                 "description": driver.get("description", ""),
             })
 
+        # Determine risk category and advisory text
+        if actual_risk < 30:
+            category_text = "low risk exposure"
+            advisory = "Standard watchkeeping and voyage planning procedures apply."
+        elif actual_risk < 50:
+            category_text = "moderate risk exposure"
+            advisory = "Enhanced monitoring and proactive weather routing are recommended."
+        elif actual_risk < 70:
+            category_text = "elevated risk exposure"
+            advisory = "Heightened vigilance, security measures, and contingency planning are strongly advised."
+        else:
+            category_text = "critical risk exposure"
+            advisory = "Voyage risk is severe — consider route alteration and notify relevant maritime authorities."
+
+        # Identify top contributing drivers
+        top_driver_names = [d["zone"] for d in drivers[:2]]
+        if len(top_driver_names) == 2:
+            driver_phrase = f"The primary risk contributors are {top_driver_names[0]} and {top_driver_names[1]}."
+        elif len(top_driver_names) == 1:
+            driver_phrase = f"The primary risk contributor is {top_driver_names[0]}."
+        else:
+            driver_phrase = "No significant zone-specific risk contributors were identified."
+
+        delta = abs(actual_risk - base_risk)
+        direction = "above" if actual_risk > base_risk else "below"
+
+        interpretation = (
+            f"The predicted voyage risk score of {actual_risk} indicates {category_text}, "
+            f"sitting {delta:.1f} points {direction} the {base_risk} baseline. "
+            f"{driver_phrase} {advisory}"
+        )
+
         return {
             "base_risk": base_risk,
             "predicted_risk": actual_risk,
             "explanations": explanations,
             "model": "Random Forest + SHAP",
-            "interpretation": f"The voyage risk of {actual_risk} is {abs(actual_risk - base_risk):.1f} points "
-                            f"{'above' if actual_risk > base_risk else 'below'} the baseline risk of {base_risk}."
+            "interpretation": interpretation,
         }
 
 
