@@ -3,9 +3,10 @@ import axios from 'axios'
 import MapView from '../components/MapView'
 import RiskPanel from '../components/RiskPanel'
 import RouteSelector from '../components/RouteSelector'
+import AIChatAssistant from '../components/AIChatAssistant'
 import './CreateRoute.css'
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:8000'
+const API = import.meta.env.VITE_API_URL || 'http://localhost:8001'
 
 const ROUTE_COLORS = { fastest: '#3b82f6', safest: '#22c55e', balanced: '#eab308' }
 const ROUTE_LABELS = { fastest: 'Fastest', safest: 'Safest', balanced: 'Balanced' }
@@ -66,13 +67,35 @@ export default function CreateRoute() {
       }))
     : []
 
+  // Build voyage context for the AI assistant
+  const voyageContext = result ? {
+    origin: result.route.origin,
+    destination: result.route.destination,
+    distance_nm: result.route.total_distance_nm,
+    duration_days: result.route.estimated_duration_days,
+    waypoints: result.route.num_waypoints,
+    risk_score: result.risk?.voyage_risk_score,
+    key_risk_drivers: (result.risk?.risk_drivers || []).map(d => d.zone),
+    risk_factors: {
+      traffic_density: result.risk?.risk_breakdown?.traffic || 0,
+      piracy_proximity: result.risk?.risk_breakdown?.piracy || 0,
+      weather_severity: result.risk?.risk_breakdown?.weather || 0,
+      cargo_risk: result.risk?.risk_breakdown?.cargo || 0,
+      route_complexity: result.risk?.risk_breakdown?.complexity || 0,
+    },
+    fastest_route_risk: result.metrics?.fastest?.risk_score,
+    safest_route_risk: result.metrics?.safest?.risk_score,
+    balanced_route_risk: result.metrics?.balanced?.risk_score,
+  } : null
+
   return (
     <div className="create-route-page">
       <div className="container">
-        <div className="page-header">
-          <span className="section-tag">Custom Analysis</span>
-          <h1>Create New Route</h1>
-          <p>Generate a maritime voyage risk analysis between any two ports.</p>
+        <div className="hero-header">
+          <h1 className="hero-title">VoyageRisk<span className="hero-ai">X</span></h1>
+          <p className="hero-subtitle">AI-Driven Maritime Voyage Risk Intelligence</p>
+          <p className="hero-desc">An AI-driven maritime intelligence platform that analyzes global shipping routes and predicts voyage risk using geospatial data, environmental conditions, and machine learning.</p>
+          <div className="hero-divider" />
         </div>
 
         <RouteSelector
@@ -109,82 +132,71 @@ export default function CreateRoute() {
 
         {result && (
           <div className="result-section animate-fade-in-up">
-            {/* Route Statistics Bar */}
-            <div className="route-stats-bar">
-              <div className="stats-route-name">
-                <span className="port-tag origin">{result.route.origin}</span>
-                <span className="route-connector">
-                  <svg width="40" height="12" viewBox="0 0 40 12">
-                    <line x1="0" y1="6" x2="30" y2="6" stroke="#00C2FF" strokeWidth="2" strokeDasharray="4 2"/>
-                    <polygon points="28,2 36,6 28,10" fill="#00C2FF"/>
+            {/* ── Voyage Summary Panel ── */}
+            <div className="voyage-summary-panel">
+              {/* Row 1 — Route Header */}
+              <div className="vsp-route-header">
+                <span className="vsp-port-badge origin">{result.route.origin}</span>
+                <span className="vsp-arrow">
+                  <svg width="48" height="14" viewBox="0 0 48 14">
+                    <line x1="0" y1="7" x2="36" y2="7" stroke="#00C2FF" strokeWidth="2" strokeDasharray="5 3" />
+                    <polygon points="34,2 44,7 34,12" fill="#00C2FF" />
                   </svg>
                 </span>
-                <span className="port-tag dest">{result.route.destination}</span>
+                <span className="vsp-port-badge dest">{result.route.destination}</span>
               </div>
-              <div className="stats-grid">
-                <div className="stat-block">
-                  <span className="stat-icon">📏</span>
-                  <div>
-                    <span className="stat-number">{(compareMode && selMetrics ? selMetrics.distance_nm : result.route.total_distance_nm)?.toLocaleString()}</span>
-                    <span className="stat-unit">nautical miles</span>
-                  </div>
-                </div>
-                <div className="stat-block">
-                  <span className="stat-icon">⏱️</span>
-                  <div>
-                    <span className="stat-number">{compareMode && selMetrics ? (selMetrics.duration_hours / 24).toFixed(1) : result.route.estimated_duration_days}</span>
-                    <span className="stat-unit">days</span>
-                  </div>
-                </div>
-                <div className="stat-block">
-                  <span className="stat-icon">📍</span>
-                  <div>
-                    <span className="stat-number">{compareMode && selRouteData ? selRouteData.coordinates.length : result.route.num_waypoints}</span>
-                    <span className="stat-unit">waypoints</span>
-                  </div>
-                </div>
-              </div>
-            </div>
 
-            {/* Route Strategy Tabs (visible when compare mode is on) */}
-            {compareMode && result.routes && (
-              <div className="route-strategy-tabs">
-                {['fastest', 'safest', 'balanced'].map(type => (
+              {/* Row 2 — Voyage Metrics */}
+              <div className="vsp-metrics">
+                <div className="vsp-metric">
+                  <span className="vsp-metric-icon">📏</span>
+                  <span className="vsp-metric-value">{(compareMode && selMetrics ? selMetrics.distance_nm : result.route.total_distance_nm)?.toLocaleString()}</span>
+                  <span className="vsp-metric-label">nautical miles</span>
+                </div>
+                <div className="vsp-metric-divider" />
+                <div className="vsp-metric">
+                  <span className="vsp-metric-icon">⏱️</span>
+                  <span className="vsp-metric-value">{compareMode && selMetrics ? (selMetrics.duration_hours / 24).toFixed(1) : result.route.estimated_duration_days}</span>
+                  <span className="vsp-metric-label">days</span>
+                </div>
+                <div className="vsp-metric-divider" />
+                <div className="vsp-metric">
+                  <span className="vsp-metric-icon">📍</span>
+                  <span className="vsp-metric-value">{compareMode && selRouteData ? selRouteData.coordinates.length : result.route.num_waypoints}</span>
+                  <span className="vsp-metric-label">waypoints</span>
+                </div>
+              </div>
+
+              {/* Row 3 — Map Layer Toggles */}
+              <div className="vsp-layers-row">
+                <span className="vsp-row-label">Map Layers</span>
+                <div className="vsp-layer-chips">
                   <button
-                    key={type}
-                    className={`strategy-tab ${selectedRoute === type ? 'strategy-tab--active' : ''}`}
-                    style={{ '--tab-color': ROUTE_COLORS[type] }}
-                    onClick={() => setSelectedRoute(type)}
+                    className={`vsp-layer-chip ${showZones.storms ? 'active' : ''}`}
+                    onClick={() => setShowZones(z => ({ ...z, storms: !z.storms }))}
                   >
-                    <span className="tab-dot" style={{ background: ROUTE_COLORS[type] }} />
-                    {ROUTE_LABELS[type]}
-                    {result.metrics?.[type] && (
-                      <span className="tab-risk">{result.metrics[type].risk_score}</span>
-                    )}
+                    <span className="vsp-lchip-dot storm" />Storm Zones
                   </button>
-                ))}
+                  <button
+                    className={`vsp-layer-chip ${showZones.piracy ? 'active' : ''}`}
+                    onClick={() => setShowZones(z => ({ ...z, piracy: !z.piracy }))}
+                  >
+                    <span className="vsp-lchip-dot piracy" />Piracy Zones
+                  </button>
+                  <button
+                    className={`vsp-layer-chip ${showZones.congestion ? 'active' : ''}`}
+                    onClick={() => setShowZones(z => ({ ...z, congestion: !z.congestion }))}
+                  >
+                    <span className="vsp-lchip-dot congestion" />Congestion Zones
+                  </button>
+                  <button
+                    className={`vsp-layer-chip ${showHeatmap ? 'active' : ''}`}
+                    onClick={() => setShowHeatmap(h => !h)}
+                  >
+                    <span className="vsp-lchip-dot heatmap" />Risk Heatmap
+                  </button>
+                </div>
               </div>
-            )}
-
-            {/* Zone Toggles */}
-            <div className="zone-toggles">
-              <span className="toggle-heading">Layers</span>
-              <label className="toggle-label">
-                <input type="checkbox" checked={showZones.storms} onChange={() => setShowZones(z => ({ ...z, storms: !z.storms }))} />
-                <span className="toggle-dot storm" /> Storm Zones
-              </label>
-              <label className="toggle-label">
-                <input type="checkbox" checked={showZones.piracy} onChange={() => setShowZones(z => ({ ...z, piracy: !z.piracy }))} />
-                <span className="toggle-dot piracy" /> Piracy Zones
-              </label>
-              <label className="toggle-label">
-                <input type="checkbox" checked={showZones.congestion} onChange={() => setShowZones(z => ({ ...z, congestion: !z.congestion }))} />
-                <span className="toggle-dot congestion" /> Congestion Zones
-              </label>
-              <label className="toggle-label">
-                <input type="checkbox" checked={showHeatmap} onChange={() => setShowHeatmap(h => !h)} />
-                <span className="toggle-dot heatmap" /> Risk Heatmap
-              </label>
             </div>
 
             {/* Map & Risk Panel */}
@@ -240,11 +252,35 @@ export default function CreateRoute() {
                   equationSteps={result.equation_steps}
                 />
               </div>
+            </div>
 
-              {/* Details row: fills the empty space under the map */}
-              <div className="details-row">
-                {/* Route Comparison Card */}
-                {compareMode && result.metrics && (
+            {/* ── Route Selection ── */}
+            {compareMode && result.routes && (
+              <div className="route-selection-card">
+                <h4><span className="pred-icon">🧭</span> Route Selection</h4>
+                <div className="rs-chips">
+                  {['fastest', 'safest', 'balanced'].map(type => (
+                    <button
+                      key={type}
+                      className={`rs-chip ${selectedRoute === type ? 'active' : ''}`}
+                      style={{ '--chip-color': ROUTE_COLORS[type] }}
+                      onClick={() => setSelectedRoute(type)}
+                    >
+                      <span className="rs-dot" style={{ background: ROUTE_COLORS[type] }} />
+                      {ROUTE_LABELS[type]}
+                      {result.metrics?.[type] && (
+                        <span className="rs-score">{result.metrics[type].risk_score}</span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* ── Dashboard Grid ── */}
+            <div className="dashboard-grid">
+              {/* Route Comparison Card */}
+              {compareMode && result.metrics && (
                   <div className="compare-table-card details-card">
                     <h4><span className="pred-icon">📊</span> Route Comparison</h4>
                     <table className="compare-table">
@@ -349,11 +385,11 @@ export default function CreateRoute() {
                     </div>
                   </div>
                 </div>
-              </div>
             </div>
           </div>
         )}
       </div>
+      <AIChatAssistant voyageContext={voyageContext} />
     </div>
   )
 }

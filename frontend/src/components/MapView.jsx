@@ -1,58 +1,10 @@
-import { useEffect, useRef, useState, useMemo, useCallback, lazy, Suspense } from 'react'
+import { useEffect, useRef, useState, useMemo, lazy, Suspense } from 'react'
 import { MapContainer, TileLayer, Polyline, Circle, Popup, Marker, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import RiskHeatmapLayer from './RiskHeatmapLayer'
-import MapToggle from './MapToggle'
-import GlobeLoader from './GlobeLoader'
 import './MapView.css'
 
-const EarthGlobe = lazy(() => import('./EarthGlobe'))
-
-/* ── Heatmap Layer Component ── */
-function HeatmapLayer({ points, options = {} }) {
-  const map = useMap()
-  const layerRef = useRef(null)
-
-  useEffect(() => {
-    if (!points || points.length === 0) {
-      if (layerRef.current) {
-        map.removeLayer(layerRef.current)
-        layerRef.current = null
-      }
-      return
-    }
-
-    import('leaflet.heat').then(() => {
-      if (layerRef.current) {
-        map.removeLayer(layerRef.current)
-      }
-      layerRef.current = L.heatLayer(points, {
-        radius: 35,
-        blur: 25,
-        maxZoom: 8,
-        max: 1.0,
-        gradient: {
-          0.1: '#0044ff',
-          0.3: '#00C2FF',
-          0.5: '#22c55e',
-          0.7: '#eab308',
-          0.85: '#f97316',
-          1.0: '#ef4444',
-        },
-        ...options,
-      }).addTo(map)
-    })
-
-    return () => {
-      if (layerRef.current) {
-        map.removeLayer(layerRef.current)
-        layerRef.current = null
-      }
-    }
-  }, [points, map, options])
-
-  return null
-}
+const Map3D = lazy(() => import('./Map3D'))
 
 /* ── Animated Vessel Marker ── */
 function VesselMarker({ coordinates, speed = 80 }) {
@@ -128,43 +80,13 @@ export default function MapView({
   fitBounds = null,
   height = '500px',
   className = '',
-  showHeatmap = true,
+  showHeatmap = false,
   heatmapPoints = [],
   showVessel = true,
   routeCoordinates = [],
   highlightedRoute = null,
-  onModeChange = null,
-  onLocationClick = null,
-  onRouteSelect = null,
 }) {
-  const [is3D, setIs3D] = useState(true)
-  const [loading3D, setLoading3D] = useState(true)
-  const mountedRef = useRef(false)
-
-  const handleToggle3D = useCallback(() => {
-    setIs3D(prev => {
-      const next = !prev
-      if (next) setLoading3D(true)
-      return next
-    })
-  }, [])
-
-  /* Notify parent of mode changes after state has settled (skip initial mount) */
-  useEffect(() => {
-    if (!mountedRef.current) {
-      mountedRef.current = true
-      return
-    }
-    if (onModeChange) onModeChange(is3D ? '3D' : '2D')
-  }, [is3D]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  /* Build heatmap data from risk markers */
-  const heatPoints = useMemo(() => {
-    if (!riskMarkers || riskMarkers.length === 0) return []
-    return riskMarkers
-      .filter(m => m.total_risk > 15)
-      .map(m => [m.lat, m.lon, m.total_risk / 100])
-  }, [riskMarkers])
+  const [mapMode, setMapMode] = useState('2D')
 
   /* Build full route path for vessel animation */
   const vesselPath = useMemo(() => {
@@ -175,51 +97,72 @@ export default function MapView({
     return []
   }, [routeCoordinates, riskSegments])
 
+  const worldBounds = [[-85, -180], [85, 180]]
+
   return (
     <div className={`map-wrapper ${className}`} style={{ height }}>
-      <MapToggle is3D={is3D} onToggle={handleToggle3D} />
-      <div className="map-scan-line" />
+      {/* 2D ↔ 3D Toggle */}
+      <div className="map-mode-toggle">
+        <button
+          className={`mode-btn ${mapMode === '2D' ? 'active' : ''}`}
+          onClick={() => setMapMode('2D')}
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
+          2D
+        </button>
+        <button
+          className={`mode-btn ${mapMode === '3D' ? 'active' : ''}`}
+          onClick={() => setMapMode('3D')}
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="10" ry="4"/><line x1="12" y1="2" x2="12" y2="22"/></svg>
+          3D
+        </button>
+      </div>
 
-      {is3D ? (
-        <>
-          {loading3D && <GlobeLoader />}
-          <Suspense fallback={<GlobeLoader />}>
-            <EarthGlobe
-              riskSegments={riskSegments}
-              stormZones={stormZones}
-              piracyZones={piracyZones}
-              congestionZones={congestionZones}
-              riskMarkers={riskMarkers}
-              routeCoordinates={routeCoordinates}
-              fitBounds={fitBounds}
-              showVessel={showVessel}
-              onReady={() => setLoading3D(false)}
-              onLocationClick={onLocationClick}
-              onRouteSelect={onRouteSelect}
-            />
-          </Suspense>
-        </>
+      {mapMode === '3D' ? (
+        <Suspense fallback={<div className="map-3d-loading"><div className="loading-spinner" /><span>Loading 3D Globe…</span></div>}>
+          <Map3D
+            routes={routes}
+            riskSegments={riskSegments}
+            stormZones={stormZones}
+            piracyZones={piracyZones}
+            congestionZones={congestionZones}
+            riskMarkers={riskMarkers}
+            routeCoordinates={routeCoordinates}
+            fitBounds={fitBounds}
+            height={height}
+            highlightedRoute={highlightedRoute}
+            showHeatmap={showHeatmap}
+            heatmapPoints={heatmapPoints}
+          />
+        </Suspense>
       ) : (
+        <>
+      <div className="map-scan-line" />
       <MapContainer
         center={center}
         zoom={zoom}
         style={{ height: '100%', width: '100%' }}
         zoomControl={true}
         scrollWheelZoom={true}
+        maxBounds={worldBounds}
+        maxBoundsViscosity={1.0}
         minZoom={2}
         maxZoom={10}
-        maxBounds={[[-85, -180], [85, 180]]}
-        maxBoundsViscosity={1.0}
         className="satellite-map"
       >
         <TileLayer
           attribution='Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'
           url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
           noWrap={true}
-          bounds={[[-85, -180], [85, 180]]}
         />
 
         {fitBounds && <FitBounds bounds={fitBounds} />}
+
+        {/* Spatial risk heatmap — above basemap, below everything else */}
+        {showHeatmap && heatmapPoints.length > 0 && (
+          <RiskHeatmapLayer data={heatmapPoints} />
+        )}
 
         {/* Outer glow layer for route */}
         {riskSegments.map((seg, i) => (
@@ -260,7 +203,7 @@ export default function MapView({
         {/* Simple route lines (when no risk segments) — glow layer first, main line on top */}
         {routes.map((route, i) => {
           const isHighlighted = !highlightedRoute || route.highlighted
-          const baseColor = route.color || '#00C2FF'
+          const baseColor = route.color || '#007AFF'
           const positions = route.coordinates.map(c => [c[0], c[1]])
           return [
             /* Glow layer */
@@ -413,19 +356,12 @@ export default function MapView({
             </Circle>
           ))}
 
-        {/* Heatmap overlay — external points or risk-marker derived */}
-        {showHeatmap && heatmapPoints.length > 0 && (
-          <RiskHeatmapLayer data={heatmapPoints} />
-        )}
-        {showHeatmap && heatmapPoints.length === 0 && heatPoints.length > 0 && (
-          <HeatmapLayer points={heatPoints} />
-        )}
-
         {/* Animated vessel */}
         {showVessel && vesselPath.length > 2 && (
           <VesselMarker coordinates={vesselPath} speed={100} />
         )}
       </MapContainer>
+        </>
       )}
     </div>
   )

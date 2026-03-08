@@ -22,7 +22,7 @@ export default function About() {
         {/* Header */}
         <div className="page-header">
           <span className="section-tag">About the Project</span>
-          <h1>VoyageRisk AI</h1>
+          <h1>VoyageRisk X</h1>
           <p>A prototype maritime intelligence platform for voyage risk analysis.</p>
         </div>
 
@@ -31,7 +31,7 @@ export default function About() {
           <h2>Project Overview</h2>
           <div className="overview-content">
             <p>
-              <strong>VoyageRisk AI</strong> is a prototype maritime intelligence platform designed
+              <strong>VoyageRisk X</strong> is a prototype maritime intelligence platform designed
               to help insurers and maritime operators evaluate voyage risk using AI and geospatial
               analytics. The system analyzes ship routes and evaluates voyage risk using environmental,
               operational, and maritime incident data.

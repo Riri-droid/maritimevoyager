@@ -1,5 +1,5 @@
 """
-VoyageRisk AI - Ocean Grid & A* Pathfinder
+VoyageRisk X - Ocean Grid & A* Pathfinder
 Builds a cached ocean navigation grid and runs A* pathfinding
 that guarantees routes never cross land.
 

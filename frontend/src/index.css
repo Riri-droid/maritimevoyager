@@ -1,4 +1,4 @@
-/* ═══════════════════  VoyageRisk AI - Maritime Intelligence Theme  ═══════════════════ */
+/* ═══════════════════  VoyageRisk X - Maritime Intelligence Theme  ═══════════════════ */
 :root {
   /* Deep Ocean Palette */
   --bg-primary: #0B1220;
@@ -141,7 +141,7 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Utility */
 .container {
-  max-width: 1320px;
+  max-width: 1400px;
   margin: 0 auto;
   padding: 0 24px;
 }

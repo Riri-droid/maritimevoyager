@@ -152,6 +152,19 @@ export default function RiskPanel({ riskData, explanation, anomalies, riskBreakd
                   {driver.description && (
                     <p className="driver-desc">{driver.description}</p>
                   )}
+                  {driver.mitigation && driver.mitigation.length > 0 && (
+                    <div className="mitigation-block">
+                      <div className="mitigation-heading">
+                        <span className="mitigation-icon">🛡️</span>
+                        Mitigation Strategies
+                      </div>
+                      <ul className="mitigation-list">
+                        {driver.mitigation.map((action, j) => (
+                          <li key={j} className="mitigation-item">{action}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </div>
               )
             })}

@@ -1,10 +1,10 @@
-# VoyageRisk AI
+# VoyageRisk X
 
 **AI-Driven Maritime Voyage Risk Intelligence**
 
 A real-time maritime risk analysis platform that helps insurers and maritime operators understand voyage risk using AI and geospatial intelligence.
 
-![VoyageRisk AI](https://img.shields.io/badge/VoyageRisk-AI-06b6d4?style=for-the-badge) ![React](https://img.shields.io/badge/React-19-61dafb?style=for-the-badge) ![FastAPI](https://img.shields.io/badge/FastAPI-0.135-009688?style=for-the-badge) ![Python](https://img.shields.io/badge/Python-3.11-3776ab?style=for-the-badge)
+![VoyageRisk X](https://img.shields.io/badge/VoyageRisk-X-06b6d4?style=for-the-badge) ![React](https://img.shields.io/badge/React-19-61dafb?style=for-the-badge) ![FastAPI](https://img.shields.io/badge/FastAPI-0.135-009688?style=for-the-badge) ![Python](https://img.shields.io/badge/Python-3.11-3776ab?style=for-the-badge)
 
 ---
 
@@ -21,7 +21,7 @@ Traditional marine insurance relies on static historical data, failing to captur
 
 ## Solution
 
-VoyageRisk AI integrates **vessel tracking**, **weather intelligence**, **maritime incidents**, and **machine learning** to dynamically analyze voyage safety and quantify risk.
+VoyageRisk X integrates **vessel tracking**, **weather intelligence**, **maritime incidents**, and **machine learning** to dynamically analyze voyage safety and quantify risk.
 
 ### Key Features
 
@@ -66,7 +66,7 @@ The app will start at `http://localhost:5173`.
 ## Architecture
 
 ```
-voyagerisk-ai/
+voyagerisk-x/
 ├── backend/
 │   ├── main.py                 # FastAPI application & endpoints
 │   ├── route_engine.py         # Maritime route generation

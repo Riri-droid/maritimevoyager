@@ -1,5 +1,5 @@
 """
-VoyageRisk AI - Route Engine
+VoyageRisk X - Route Engine
 Generates maritime routes between ports using coordinate interpolation.
 """
 

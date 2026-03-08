@@ -1,6 +1,50 @@
 /* ═══════════  Create Route - Maritime Intelligence  ═══════════ */
 .create-route-page {
-  padding: 48px 0 80px;
+  padding: 32px 0 60px;
+}
+
+/* ── Hero Header ── */
+.hero-header {
+  text-align: center;
+  margin-bottom: 36px;
+  padding: 36px 24px 28px;
+  background: linear-gradient(135deg, rgba(0, 194, 255, 0.06) 0%, rgba(11, 18, 32, 0) 60%);
+  border: 1px solid rgba(0, 194, 255, 0.08);
+  border-radius: var(--radius-lg);
+}
+.hero-title {
+  font-family: var(--font-display);
+  font-size: 38px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: var(--text-primary);
+  margin: 0 0 8px;
+}
+.hero-ai {
+  color: var(--accent);
+  margin-left: 2px;
+}
+.hero-subtitle {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--accent);
+  margin: 0 0 12px;
+  letter-spacing: 0.3px;
+}
+.hero-desc {
+  max-width: 640px;
+  margin: 0 auto;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text-muted);
+}
+.hero-divider {
+  margin: 24px auto 0;
+  width: 60px;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0.5;
 }
 
 /* ── Compare Routes Toggle ── */
@@ -229,6 +273,9 @@
 .result-section {
   margin-top: 24px;
 }
+.result-section > * + * {
+  /* Compact vertical rhythm between direct children */
+}
 
 /* AI Prediction Card */
 .ai-prediction-card {
@@ -323,17 +370,359 @@
 /* ── Heatmap toggle dot ── */
 .toggle-dot.heatmap { background: #00C2FF; }
 
-/* ═══════════  Content Grid Layout  ═══════════ */
+/* ═══════════  Voyage Summary Panel  ═══════════ */
+.voyage-summary-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: var(--shadow), 0 0 30px rgba(0, 194, 255, 0.05);
+}
+
+/* Row 1 — Route Header */
+.vsp-route-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.vsp-port-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 18px;
+  font-size: 15px;
+  font-weight: 700;
+  font-family: var(--font-display);
+  border-radius: 8px;
+  letter-spacing: 0.3px;
+}
+.vsp-port-badge.origin {
+  background: rgba(0, 194, 255, 0.10);
+  border: 1px solid rgba(0, 194, 255, 0.25);
+  color: #00C2FF;
+}
+.vsp-port-badge.dest {
+  background: rgba(168, 85, 247, 0.10);
+  border: 1px solid rgba(168, 85, 247, 0.25);
+  color: #a855f7;
+}
+.vsp-arrow {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+/* Row 2 — Metrics */
+.vsp-metrics {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 16px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.vsp-metric {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 0;
+}
+.vsp-metric-icon {
+  font-size: 18px;
+  margin-bottom: 2px;
+}
+.vsp-metric-value {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.5px;
+}
+.vsp-metric-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.vsp-metric-divider {
+  width: 1px;
+  height: 48px;
+  background: var(--border);
+  flex-shrink: 0;
+}
+
+/* Shared row label */
+.vsp-row-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+/* Row 3 — Route Mode Chips */
+.vsp-mode-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.vsp-mode-chips {
+  display: flex;
+  gap: 8px;
+  flex: 1;
+}
+.vsp-mode-chip {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  font-family: var(--font-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.vsp-mode-chip:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: color-mix(in srgb, var(--chip-color, var(--accent)) 40%, transparent);
+}
+.vsp-mode-chip.active {
+  border-color: var(--chip-color, var(--accent));
+  background: color-mix(in srgb, var(--chip-color, var(--accent)) 12%, transparent);
+  color: var(--text-primary);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--chip-color, var(--accent)) 25%, transparent);
+}
+.vsp-chip-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 6px currentColor;
+}
+.vsp-chip-score {
+  margin-left: auto;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+.vsp-mode-chip.active .vsp-chip-score {
+  color: var(--text-primary);
+}
+
+/* Row 4 — Layer Chips */
+.vsp-layers-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.vsp-layer-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex: 1;
+}
+.vsp-layer-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: var(--font-primary);
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+.vsp-layer-chip:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-secondary);
+}
+.vsp-layer-chip.active {
+  color: var(--text-primary);
+  border-color: rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.06);
+}
+.vsp-lchip-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  opacity: 0.4;
+  transition: opacity 0.2s, box-shadow 0.2s;
+}
+.vsp-layer-chip.active .vsp-lchip-dot {
+  opacity: 1;
+}
+.vsp-lchip-dot.storm { background: #f97316; }
+.vsp-layer-chip.active .vsp-lchip-dot.storm { box-shadow: 0 0 8px rgba(249,115,22,0.6); }
+.vsp-lchip-dot.piracy { background: #ef4444; }
+.vsp-layer-chip.active .vsp-lchip-dot.piracy { box-shadow: 0 0 8px rgba(239,68,68,0.6); }
+.vsp-lchip-dot.congestion { background: #a855f7; }
+.vsp-layer-chip.active .vsp-lchip-dot.congestion { box-shadow: 0 0 8px rgba(168,85,247,0.6); }
+.vsp-lchip-dot.heatmap { background: #00C2FF; }
+.vsp-layer-chip.active .vsp-lchip-dot.heatmap { box-shadow: 0 0 8px rgba(0,194,255,0.6); }
+
+@media (max-width: 768px) {
+  .vsp-metrics { flex-direction: column; gap: 12px; }
+  .vsp-metric-divider { width: 60px; height: 1px; }
+  .vsp-mode-row, .vsp-layers-row { flex-direction: column; align-items: flex-start; }
+  .vsp-mode-chips { width: 100%; }
+}
 .route-content-grid {
   display: grid;
   grid-template-columns: 2fr 1fr;
-  grid-template-rows: auto auto;
-  grid-template-areas:
-    "map riskpanel"
-    "details riskpanel";
-  gap: 20px;
+  grid-template-areas: "map riskpanel";
+  gap: 24px;
   align-items: start;
-  margin-top: 16px;
+  margin-top: 24px;
+}
+
+/* ── Route Selection Card ── */
+.route-selection-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+  margin-top: 24px;
+  box-shadow: 0 0 20px rgba(0, 194, 255, 0.04);
+}
+.route-selection-card h4 {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+.rs-chips {
+  display: flex;
+  gap: 10px;
+}
+.rs-chip {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 18px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+  font-family: var(--font-primary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.rs-chip:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: color-mix(in srgb, var(--chip-color, var(--accent)) 40%, transparent);
+}
+.rs-chip.active {
+  border-color: var(--chip-color, var(--accent));
+  background: color-mix(in srgb, var(--chip-color, var(--accent)) 12%, transparent);
+  color: var(--text-primary);
+  font-weight: 700;
+  box-shadow: 0 0 16px color-mix(in srgb, var(--chip-color, var(--accent)) 25%, transparent);
+}
+.rs-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 6px currentColor;
+}
+.rs-chip.active .rs-dot {
+  box-shadow: 0 0 10px currentColor;
+}
+.rs-score {
+  margin-left: auto;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+.rs-chip.active .rs-score {
+  color: var(--text-primary);
+}
+
+/* ── Dashboard Grid ── */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 24px;
+  align-items: stretch;
+}
+.dashboard-grid > .details-card {
+  height: 100%;
+  margin-top: 0;
+}
+
+/* ── Map Legend ── */
+.map-legend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  margin-top: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+}
+.legend-title {
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.legend-items {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.legend-item .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
 }
 
 .map-column {
@@ -362,21 +751,12 @@
   border-radius: 3px;
 }
 
-/* Details row: spans the area under the map, side-by-side with risk panel */
-.details-row {
-  grid-area: details;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  align-items: start;
-}
-
-/* Shared card base for every card in the details row */
+/* Shared card base for dashboard cards */
 .details-card {
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 24px;
+  padding: 20px;
   box-shadow: 0 0 20px rgba(0, 194, 255, 0.04);
   margin-top: 0;
 }
@@ -431,10 +811,7 @@
 @media (max-width: 1200px) {
   .route-content-grid {
     grid-template-columns: 1fr;
-    grid-template-areas:
-      "map"
-      "riskpanel"
-      "details";
+    grid-template-areas: "map" "riskpanel";
   }
 
   .risk-column {
@@ -443,7 +820,11 @@
     overflow-y: visible;
   }
 
-  .details-row {
+  .dashboard-grid {
     grid-template-columns: 1fr;
+  }
+
+  .rs-chips {
+    flex-wrap: wrap;
   }
 }

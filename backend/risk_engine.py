@@ -1,5 +1,5 @@
 """
-VoyageRisk AI - Risk Engine
+VoyageRisk X - Risk Engine
 Calculates voyage risk scores using environmental, operational, and maritime data.
 """
 
@@ -48,6 +48,61 @@ INCIDENT_ZONES = [
     {"id": "iz_3", "name": "Black Sea Conflict Zone", "center": [44.0, 34.0], "radius": 5.0, "severity": 0.90, "description": "Active conflict zone with documented attacks on commercial shipping and uncharted mine threats resulting from the ongoing Russia-Ukraine war. Most insurance markets have restricted or excluded coverage, and many commercial operators have suspended Black Sea operations entirely."},
     {"id": "iz_4", "name": "Persian Gulf Tensions", "center": [27.0, 51.0], "radius": 4.0, "severity": 0.65, "description": "Periodic seizures and harassment of commercial vessels by Iranian naval forces create unpredictable security risks in Gulf waters. Vessels should maintain continuous radio watches on international distress frequencies and hold contingency plans for unexpected military encounters."},
 ]
+
+
+# ───────────────── Risk Mitigation Strategies ─────────────────────
+
+MITIGATION_STRATEGIES = {
+    "traffic_density": [
+        "Reduce vessel speed in congested zones",
+        "Increase radar and AIS monitoring frequency",
+        "Follow traffic separation schemes strictly",
+        "Maintain enhanced bridge watch during transit",
+        "Coordinate with VTS (Vessel Traffic Service) for real-time guidance",
+    ],
+    "weather_severity": [
+        "Consult updated weather routing services before departure",
+        "Alter course to avoid storm cells where possible",
+        "Reduce speed to minimise structural stress in heavy seas",
+        "Secure all deck cargo and close watertight doors",
+        "Increase weather report polling to every 3 hours",
+    ],
+    "piracy_risk": [
+        "Register with UKMTO and follow BMP5 best-management practices",
+        "Activate ship security alert system (SSAS)",
+        "Deploy physical anti-boarding measures (razor wire, water cannons)",
+        "Transit with naval escort or in convoy where available",
+        "Maintain maximum safe speed through high-risk areas",
+    ],
+    "seasonal_risk": [
+        "Schedule departure outside peak cyclone / monsoon window if feasible",
+        "Pre-plan alternative port-of-refuge options along the route",
+        "Carry additional fuel reserves for potential weather diversions",
+        "Brief crew on seasonal hazard patterns for the transit region",
+    ],
+    "route_complexity": [
+        "Engage experienced local pilots for chokepoint transits",
+        "Simplify passage plan to reduce unnecessary heading changes",
+        "Use ECDIS with up-to-date chart corrections",
+        "Conduct pre-departure bridge-team briefing on critical waypoints",
+    ],
+}
+
+_ZONE_TO_FACTOR = {}
+for zone in STORM_ZONES:
+    _ZONE_TO_FACTOR[zone["name"]] = "weather_severity"
+for zone in PIRACY_ZONES:
+    _ZONE_TO_FACTOR[zone["name"]] = "piracy_risk"
+for zone in CONGESTION_ZONES:
+    _ZONE_TO_FACTOR[zone["name"]] = "traffic_density"
+for zone in INCIDENT_ZONES:
+    _ZONE_TO_FACTOR[zone["name"]] = "piracy_risk"
+
+
+def _get_mitigation_for_driver(zone_name: str) -> List[str]:
+    """Return mitigation strategies applicable to a risk driver zone."""
+    factor = _ZONE_TO_FACTOR.get(zone_name, "route_complexity")
+    return MITIGATION_STRATEGIES.get(factor, [])
 
 
 def _distance_to_zone(lat: float, lon: float, zone: Dict) -> float:
@@ -297,7 +352,9 @@ def calculate_voyage_risk(coordinates: List[Tuple[float, float]]) -> Dict:
         risk_category = "Critical"
         risk_color = "#ef4444"
 
-    # Sort drivers by severity
+    # Sort drivers by severity and attach mitigation strategies
+    for driver in all_drivers.values():
+        driver["mitigation"] = _get_mitigation_for_driver(driver["zone"])
     sorted_drivers = sorted(all_drivers.values(), key=lambda x: x["risk_value"], reverse=True)
 
     # Build risk segments for map coloring

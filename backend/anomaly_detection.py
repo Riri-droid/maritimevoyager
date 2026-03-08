@@ -1,5 +1,5 @@
 """
-VoyageRisk AI - Anomaly Detection Module
+VoyageRisk X - Anomaly Detection Module
 Uses Isolation Forest for detecting abnormal vessel behavior.
 """
 

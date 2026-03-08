@@ -1,5 +1,5 @@
 """
-VoyageRisk AI - Route Optimizer
+VoyageRisk X - Route Optimizer
 Generates fastest, safest, and balanced route alternatives between ports.
 """
 

@@ -3,8 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import './Navbar.css'
 
 const navLinks = [
-  { path: '/existing-routes', label: 'Existing Routes' },
-  { path: '/create-route', label: 'Create Route' },
+  { path: '/', label: 'Create Route' },
   { path: '/about', label: 'About' },
 ]
 
@@ -26,9 +25,9 @@ export default function Navbar() {
   return (
     <nav className={`navbar ${scrolled ? 'scrolled' : ''}`}>
       <div className="navbar-inner">
-        <Link to="/existing-routes" className="navbar-brand">
+        <Link to="/" className="navbar-brand">
           <span className="brand-icon">⚓</span>
-          <span className="brand-text">VoyageRisk<span className="brand-ai">AI</span></span>
+          <span className="brand-text">VoyageRisk<span className="brand-ai">X</span></span>
         </Link>
 
         <div className={`navbar-links ${mobileOpen ? 'open' : ''}`}>
