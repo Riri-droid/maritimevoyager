@@ -2,56 +2,54 @@
 
 **AI-Driven Maritime Voyage Risk Intelligence**
 
-A real-time maritime risk analysis platform that helps insurers and maritime operators understand voyage risk using AI and geospatial intelligence.
+An AI-driven platform that analyzes global shipping routes and predicts voyage risk using geospatial data, environmental conditions, and machine learning.
 
-![VoyageRisk X](https://img.shields.io/badge/VoyageRisk-X-06b6d4?style=for-the-badge) ![React](https://img.shields.io/badge/React-19-61dafb?style=for-the-badge) ![FastAPI](https://img.shields.io/badge/FastAPI-0.135-009688?style=for-the-badge) ![Python](https://img.shields.io/badge/Python-3.11-3776ab?style=for-the-badge)
+![VoyageRisk X](https://img.shields.io/badge/VoyageRisk-X-06b6d4?style=for-the-badge) ![React](https://img.shields.io/badge/React-19-61dafb?style=for-the-badge) ![FastAPI](https://img.shields.io/badge/FastAPI-0.104-009688?style=for-the-badge) ![Cesium](https://img.shields.io/badge/Cesium-1.139-6366f1?style=for-the-badge) ![Gemini](https://img.shields.io/badge/Gemini_AI-1.5_Flash-ea4335?style=for-the-badge)
 
 ---
 
-## Problem
+## What It Does
 
-Global maritime routes face unprecedented risks:
+Pick any two ports in the world. VoyageRisk X will:
 
-- **Extreme Weather** — Cyclones, typhoons, and storm surges disrupt shipping lanes
-- **Piracy Threats** — Armed attacks in Gulf of Aden, Gulf of Guinea, and SE Asia
-- **Port Congestion** — Critical chokepoints like Suez Canal and Singapore Strait
-- **Geopolitical Disruptions** — Conflicts force costly route diversions
-
-Traditional marine insurance relies on static historical data, failing to capture real-time voyage risks.
-
-## Solution
-
-VoyageRisk X integrates **vessel tracking**, **weather intelligence**, **maritime incidents**, and **machine learning** to dynamically analyze voyage safety and quantify risk.
-
-### Key Features
-
-- **Voyage Risk Scoring** — Dynamic scores from weather, piracy, congestion, and incident data
-- **Maritime Route Visualization** — Interactive maps with risk-colored route segments
-- **Anomaly Detection** — Isolation Forest detects abnormal vessel behavior
-- **AI Risk Prediction** — Random Forest predicts voyage risk from multi-dimensional features
-- **Explainable Insights** — SHAP-powered explanations of risk factor contributions
+1. **Generate the route** — ocean-safe waypoints that avoid land masses
+2. **Score the risk** — weather, piracy, congestion, and cargo factors combined into one score
+3. **Show it on a map** — 2D (Leaflet) or 3D (Cesium globe) with risk-coloured segments and zone overlays
+4. **Compare alternatives** — fastest, safest, and balanced route options side by side
+5. **Explain with AI** — a Gemini-powered chat assistant answers questions about the voyage
 
 ---
 
 ## Quick Start
 
-### Prerequisites
+### What You Need
 
-- Python 3.10+
-- Node.js 18+
-- npm
+- **Python 3.10+**
+- **Node.js 18+**
+- A **Gemini API key** (free from [Google AI Studio](https://aistudio.google.com/apikey)) — optional, the chatbot falls back to a rule-based engine without it
 
-### Backend Setup
+### 1. Start the Backend
 
 ```bash
 cd backend
 pip install -r requirements.txt
+```
+
+Create a `.env` file inside `backend/`:
+
+```
+GEMINI_API_KEY=your_key_here
+```
+
+Then run:
+
+```bash
 python main.py
 ```
 
-The API will start at `http://localhost:8000`.
+The API starts at **http://localhost:8001**.
 
-### Frontend Setup
+### 2. Start the Frontend
 
 ```bash
 cd frontend
@@ -59,94 +57,116 @@ npm install
 npm run dev
 ```
 
-The app will start at `http://localhost:5173`.
+The app opens at **http://localhost:5173** (or the next free port).
+
+### 3. Use It
+
+1. Open the app in your browser
+2. Select an origin and destination port
+3. Click **Analyze Route**
+4. Explore the map (toggle 2D/3D), risk panel, route comparison, and heatmap layers
+5. Click the **AI Assistant** button (bottom-right) to ask questions about the voyage
 
 ---
 
-## Architecture
+## Features at a Glance
+
+| Feature | What It Does |
+|---------|-------------|
+| **Risk Scoring** | Weighted score from weather, piracy, congestion, cargo, and route complexity |
+| **3D Globe** | Cesium-based globe with risk zones, route lines, and heatmap overlay |
+| **2D Map** | Leaflet map with satellite tiles, animated vessel marker, and heat layer |
+| **Route Comparison** | Fastest / Safest / Balanced routes with side-by-side metrics |
+| **AI Chat** | Gemini 1.5 Flash answers questions about the voyage risk in context |
+| **Anomaly Detection** | Isolation Forest flags abnormal vessel behaviour |
+| **Risk Prediction** | Random Forest predicts voyage risk from multi-dimensional features |
+| **SHAP Explanations** | Shows which factors drive the risk score and by how much |
+| **Mitigation Strategies** | Actionable recommendations per risk driver |
+
+---
+
+## Project Structure
 
 ```
-voyagerisk-x/
 ├── backend/
-│   ├── main.py                 # FastAPI application & endpoints
-│   ├── route_engine.py         # Maritime route generation
+│   ├── main.py                 # FastAPI app — all endpoints + Gemini AI chat
+│   ├── route_engine.py         # Ocean route generation (land-avoiding waypoints)
+│   ├── route_optimizer.py      # Multi-route comparison (fastest/safest/balanced)
 │   ├── risk_engine.py          # Risk zone evaluation & scoring
-│   ├── anomaly_detection.py    # AI models (Isolation Forest, Random Forest, SHAP)
+│   ├── anomaly_detection.py    # Isolation Forest, Random Forest, SHAP
+│   ├── ocean_grid.py           # Ocean grid & land-avoidance utilities
 │   ├── requirements.txt
+│   ├── .env                    # GEMINI_API_KEY (create this yourself)
 │   └── data/
 │       ├── ais_data.csv        # Sample AIS vessel movement data
-│       ├── weather_data.csv    # Sample marine weather data
-│       └── piracy_data.csv     # Sample piracy incident data
+│       ├── weather_data.csv    # Marine weather conditions
+│       └── piracy_data.csv     # Piracy incident reports
 │
 └── frontend/
     ├── src/
     │   ├── pages/
-    │   │   ├── Home.jsx            # Landing page
-    │   │   ├── ExistingRoutes.jsx  # Predefined route analysis
-    │   │   ├── CreateRoute.jsx     # Custom route risk calculator
-    │   │   └── About.jsx           # Project information
+    │   │   ├── CreateRoute.jsx     # Main page — port selection, analysis, AI chat
+    │   │   └── About.jsx           # Project info
     │   └── components/
-    │       ├── Navbar.jsx          # Navigation bar
-    │       ├── MapView.jsx         # Leaflet map visualization
-    │       ├── RiskPanel.jsx       # Risk score & driver display
-    │       └── RouteSelector.jsx   # Port selection interface
-    ├── index.html
-    ├── package.json
-    └── vite.config.js
+    │       ├── MapView.jsx         # 2D/3D toggle container
+    │       ├── Map3D.jsx           # Cesium 3D globe
+    │       ├── RiskHeatmapLayer.jsx# Leaflet heat layer
+    │       ├── RiskPanel.jsx       # Risk score breakdown + mitigation
+    │       ├── RouteSelector.jsx   # Port dropdown interface
+    │       ├── AIChatAssistant.jsx # Gemini-powered floating chat panel
+    │       └── Navbar.jsx          # Top navigation
+    ├── vite.config.js              # Vite + Cesium plugin config
+    └── package.json
 ```
+
+---
 
 ## API Endpoints
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/` | API info |
-| GET | `/ports` | List available ports |
-| GET | `/routes` | Predefined routes with risk analysis |
-| POST | `/calculate-risk` | Calculate risk for custom route |
-| GET | `/risk-zones` | Storm, piracy, congestion zones |
-| POST | `/anomaly-check` | Run anomaly detection on route |
-| POST | `/explain-risk` | SHAP-like risk explanations |
-
-## AI Models
-
-### Isolation Forest — Anomaly Detection
-Detects abnormal vessel behavior: speed deviations, course instability, AIS transmission gaps, and route deviations.
-
-### Random Forest — Risk Prediction
-Predicts voyage risk scores based on: weather severity, piracy proximity, traffic density, vessel age, cargo type, seasonal factors, route complexity, and port security.
-
-### SHAP — Explainable AI
-Generates transparent explanations showing which factors contribute most to each risk prediction and by how much.
-
-## Risk Calculation
-
-```
-Voyage Risk = Ambient Ocean Risk + (
-    0.35 × Weather Risk +
-    0.30 × Piracy Risk +
-    0.20 × Congestion Risk +
-    0.15 × Incident Risk
-)
-```
-
-## Datasets
-
-| Dataset | Source | Description |
-|---------|--------|-------------|
-| AIS Vessel Data | [MarineCadastre](https://marinecadastre.gov/ais/) | Vessel position, speed, movement tracks |
-| Weather Data | [NOAA](https://www.noaa.gov/) | Storm and ocean condition data |
-| Maritime Incidents | [EM-DAT](https://www.emdat.be/) | Maritime accidents and disasters |
-| Piracy Reports | ICC-IMB | Armed robbery and piracy incidents |
-| Port Traffic | UNCTAD | Maritime trade statistics |
-
-## Technology Stack
-
-- **Frontend**: React 19 + Vite + React Router
-- **Backend**: Python + FastAPI + Uvicorn
-- **Mapping**: Leaflet.js + React-Leaflet + CARTO dark tiles
-- **AI/ML**: Scikit-learn + NumPy + SHAP
-- **Data**: Pandas + Geospatial Analysis
+| `GET` | `/` | API status |
+| `GET` | `/ports` | List of available ports |
+| `POST` | `/calculate-risk` | Analyze a route between two ports |
+| `GET` | `/risk-zones` | Storm, piracy, and congestion zone data |
+| `GET` | `/api/risk-heatmap` | Heatmap point data for the map |
+| `POST` | `/api/ai-maritime-assistant` | AI chat — send a question, get a contextual answer |
 
 ---
 
-*Prototype demonstration — not a production system.*
+## How Risk Is Calculated
+
+```
+Voyage Risk Score = Base Ocean Risk + Weighted Factors
+
+Factors:
+  0.35 × Weather Severity    (cyclones, storms, wave height)
+  0.30 × Piracy Proximity    (distance to known piracy zones)
+  0.20 × Congestion Level    (traffic density at chokepoints)
+  0.15 × Cargo & Complexity  (cargo type, route length, waypoints)
+```
+
+The score is on a **0–100 scale**:
+- 🟢 **0–30** Low risk
+- 🟡 **30–60** Medium risk
+- 🔴 **60–100** High risk
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| **Frontend** | React 19, Vite, React Router 7 |
+| **3D Globe** | CesiumJS 1.139 (via vite-plugin-cesium) |
+| **2D Map** | Leaflet + React-Leaflet + leaflet.heat |
+| **Backend** | Python 3.11, FastAPI, Uvicorn |
+| **AI Chat** | Google Gemini 1.5 Flash (with rule-based fallback) |
+| **ML Models** | Scikit-learn (Isolation Forest, Random Forest), SHAP |
+| **Data** | Pandas, NumPy, GeoPandas, Shapely |
+
+---
+
+## Team
+
+Built for a hackathon by the maritime intelligence crew.
